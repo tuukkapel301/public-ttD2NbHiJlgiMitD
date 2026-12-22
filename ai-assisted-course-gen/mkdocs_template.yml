@@ -1,0 +1,4 @@
+site_name: "{{ course_title }}"
+
+theme:
+  name: material

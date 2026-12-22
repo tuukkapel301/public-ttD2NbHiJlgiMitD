@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="StarMusic.vcxproj" Id="ba895d0f-4098-4a89-9ea0-a54d0618700b" />
+</Solution>

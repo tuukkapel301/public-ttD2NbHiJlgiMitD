@@ -1,0 +1,17 @@
+[project]
+name = "my-mkdocs-project"
+version = "0.1.0"
+dependencies = [
+    "mkdocs",
+    "mkdocs-material",
+    "beautifulsoup4",
+    "mkdocs-awesome-pages-plugin",
+]
+
+# This tells pip/uv that your "plugins" directory is a Python package
+[tool.setuptools]
+packages = ["plugins", "plugins.block_id"] #"plugins.auto_block_id"
+
+[project.entry-points."mkdocs.plugins"]
+block_id = "plugins.block_id.plugin:BlockIdPlugin"
+#auto_block_id = "plugins.auto_block_id.plugin:AutoBlockIdPlugin"

@@ -1,0 +1,3 @@
+/node_modules
+/.venv
+/my_mkdocs_project.egg-info

@@ -1,0 +1,8 @@
+[data-block-id] {
+    cursor: pointer;
+    transition: background 0.1s ease;
+}
+
+[data-block-id]:hover {
+    background: rgba(255, 235, 59, 0.2); /* kevyt highlight */
+}

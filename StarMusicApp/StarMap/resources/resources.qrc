@@ -1,0 +1,6 @@
+<!DOCTYPE RCC>
+<RCC version="1.0">
+    <qresource prefix="/maps">
+        <file>NE1_50M_SR_W.jpg</file>
+    </qresource>
+</RCC>

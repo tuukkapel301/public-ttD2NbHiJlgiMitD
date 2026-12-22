@@ -1,0 +1,6 @@
+@port={{$dotenv PORT}}
+@host=http://localhost
+@hostname={{host}}:{{port}}
+
+###
+GET {{hostname}}/api/n8n/news/unreviewed

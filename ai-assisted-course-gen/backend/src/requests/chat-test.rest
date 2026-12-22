@@ -1,0 +1,12 @@
+@port={{$dotenv PORT}}
+@host=http://localhost
+@hostname={{host}}:{{port}}
+
+
+### Testaa GPT-OSS-120B
+POST {{hostname}}/api/agent/gpt-oss
+Content-Type: application/json
+
+{
+  "prompt": "First, create a new branch. Second, try creating extensive learning material on the topic of software design. Create modules in their own folders that contain comprehensive information on the topic, in markdown files. Lastly, create a merge request. If information is missing, use best guess."
+}

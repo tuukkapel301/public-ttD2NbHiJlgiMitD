@@ -1,0 +1,114 @@
+image: ghcr.io/astral-sh/uv:debian-slim
+
+stages:
+  - prepare
+  - build
+  - deploy
+
+workflow:
+  rules:
+    - if: '$CI_COMMIT_MESSAGE =~ /skip-pipeline/'
+      when: never
+    - when: always
+
+prepare_mkdocs:
+  stage: prepare
+  image:
+    name: mikefarah/yq:4
+    entrypoint: [""]
+  script:
+    # Poistetaan runtime-lisäykset kokonaan
+    - echo "Poistetaan plugins, extra_javascript ja extra_css mkdocs.yml:stä"
+    - yq -i '
+        del(.plugins) |
+        del(.extra_javascript) |
+        del(.extra_css)
+      ' mkdocs.yml
+
+    # Lisätään fork.js takaisin (vain se)
+    - echo "Lisätään assets/fork.js mkdocs.yml:iin"
+    - yq -i '
+        .extra_javascript = ["assets/fork.js"]
+      ' mkdocs.yml
+
+    - |
+      if ! yq e '.site_name' mkdocs.yml >/dev/null || [ "$(yq e '.site_name' mkdocs.yml)" == "null" ]; then
+        echo "site_name puuttuu, haetaan docs/index.md ensimmäinen H1"
+        TITLE=$(grep -m1 '^# ' docs/index.md | sed 's/^# //')
+        if [ -z "$TITLE" ]; then
+          TITLE="Untitled Course"
+        fi
+        echo "Asetetaan site_name: $TITLE"
+        yq -i ".site_name = \"${TITLE}\"" mkdocs.yml
+      else
+        echo "site_name on jo asetettu: $(yq e '.site_name' mkdocs.yml)"
+      fi
+
+    # Tulostetaan lopputulos debugia varten
+    - echo "Lopullinen mkdocs.yml:"
+    - cat mkdocs.yml
+  artifacts:
+    paths:
+      - mkdocs.yml
+  rules:
+    - if: '$CI_COMMIT_MESSAGE =~ /build-image/'
+      when: never
+    - when: always
+  tags:
+    - general
+
+build_backend:
+  stage: build
+  image:
+    name: gcr.io/kaniko-project/executor:debug
+    entrypoint: [""]
+  script:
+    - echo "{\"auths\":{\"$CI_REGISTRY\":{\"username\":\"$CI_REGISTRY_USER\",\"password\":\"$CI_REGISTRY_PASSWORD\"},\"https://index.docker.io/v1/\":{\"username\":\"$DOCKER_USER\",\"password\":\"$DOCKER_PAT\"}}}" > /kaniko/.docker/config.json
+    - /kaniko/executor --context $CI_PROJECT_DIR/backend --dockerfile $CI_PROJECT_DIR/backend/Dockerfile --destination $CI_REGISTRY_IMAGE/backend:latest
+  rules:
+    - if: '$CI_COMMIT_MESSAGE =~ /build-image/'
+      when: always
+    - when: never
+  tags:
+    - general
+  
+build_frontend:
+  stage: build
+  image:
+    name: gcr.io/kaniko-project/executor:debug
+    entrypoint: [""]
+  script:
+    - echo "{\"auths\":{\"$CI_REGISTRY\":{\"username\":\"$CI_REGISTRY_USER\",\"password\":\"$CI_REGISTRY_PASSWORD\"},\"https://index.docker.io/v1/\":{\"username\":\"$DOCKER_USER\",\"password\":\"$DOCKER_PAT\"}}}" > /kaniko/.docker/config.json
+    - /kaniko/executor --context $CI_PROJECT_DIR/frontend --dockerfile $CI_PROJECT_DIR/frontend/Dockerfile --destination $CI_REGISTRY_IMAGE/frontend:latest
+  rules:
+    - if: '$CI_COMMIT_MESSAGE =~ /build-image/'
+      when: always
+    - when: never
+  tags:
+    - general
+
+pages:
+  stage: deploy
+  needs:
+    - prepare_mkdocs
+  script:
+    #- apt-get update && apt-get install -y git
+    #- git fetch origin "$CI_COMMIT_REF_NAME"
+    #- git reset --hard origin/"$CI_COMMIT_REF_NAME"
+
+    - uv venv
+    - source .venv/bin/activate
+    - uv pip install mkdocs mkdocs-material
+    - uv pip install -e .
+
+    - mkdocs build -d public
+    - 'echo "{\"branch\": \"${CI_COMMIT_REF_NAME}\"}" > public/branch.json'
+  artifacts:
+    paths:
+      - public
+  rules:
+    - if: '$CI_COMMIT_MESSAGE =~ /build-image/'
+      when: never
+    - when: always
+  tags:
+    - general

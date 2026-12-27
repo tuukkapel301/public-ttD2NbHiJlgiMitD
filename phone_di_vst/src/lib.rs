@@ -158,7 +158,7 @@ impl Default for PhoneDiParams {
 
 impl Plugin for PhoneDi {
     const NAME:    &'static str = "Phone DI";
-    const VENDOR:  &'static str = "Sinä";
+    const VENDOR:  &'static str = "Tuukka Peltomäki";
     const URL:     &'static str = "";
     const EMAIL:   &'static str = "";
     const VERSION: &'static str = "0.1.0";
